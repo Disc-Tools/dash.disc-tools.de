@@ -14,7 +14,7 @@
     function makeInviteUrl(clientId) {
         var params = new URLSearchParams({
             client_id: /^[0-9]{17,20}$/.test(String(clientId || '')) ? String(clientId) : '1508899864602345582',
-            permissions: '8',
+            permissions: requiredBotPermissions,
             scope: 'bot',
             guild_id: serverId || '',
             disable_guild_select: 'true'
