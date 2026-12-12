@@ -1,4 +1,4 @@
-.servers-page { min-height: 100vh; display: flex; flex-direction: column; }
+.servers-page { min-height: 100vh;min-height: 100svh; display: flex; flex-direction: column; }
 
 .servers-main {
     flex: 1;

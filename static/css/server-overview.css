@@ -1,7 +1,7 @@
-.manage-page { min-height: 100vh; display: grid; grid-template-columns: clamp(220px, 19vw, 278px) minmax(0, 1fr); }
+.manage-page { min-height: 100vh;min-height: 100svh; display: grid; grid-template-columns: clamp(220px, 19vw, 278px) minmax(0, 1fr); }
 .manage-main { min-width: 0; padding: clamp(26px, 5vw, 72px); }
 .manage-sidebar-actions { display: grid; gap: 8px; margin-top: auto; }
-.manage-sidebar { display: flex; flex-direction: column; gap: 16px; min-width: 0; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: auto; padding: 20px 16px; border-inline-end: 1px solid var(--border); background: #17151b; }
+.manage-sidebar { display: flex; flex-direction: column; gap: 16px; min-width: 0; position: sticky; top: 0; height: 100vh;height: 100svh; height: 100dvh; overflow: auto; padding: 20px 16px; border-inline-end: 1px solid var(--border); background: #17151b; }
 .manage-sidebar-top { display: none; }
 .manage-sidebar-toggle { display: none; cursor: pointer; }
 .manage-sidebar-body { flex: none; }
