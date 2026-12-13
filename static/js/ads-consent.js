@@ -24,11 +24,51 @@
     const settings = document.createElement('button');
     settings.className = 'dashboard-cookie-settings';
     settings.type = 'button';
-    settings.textContent = 'Cookie settings';
-    const showSettings = () => { panel.hidden = false; };
-    settings.addEventListener('click', showSettings);
-    document.querySelector('#cookie-settings')?.addEventListener('click', showSettings);
-    (document.querySelector('.site-footer') || document.body).append(settings);
+    settings.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM19.6 2.2a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8ZM8.6 8.2a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7ZM14.8 12.4a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7ZM9.4 14.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM15.6 17.2a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0-2.1Z"/></svg>';
+    settings.setAttribute('aria-label', 'Cookie settings');
+    settings.title = 'Cookie settings';
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let panelOpen = !panel.hidden;
+    let panelAnimation;
+    function animatePanel(entering) {
+        panelAnimation?.cancel();
+        if (reducedMotion.matches || typeof panel.animate !== 'function') {
+            panelAnimation = undefined;
+            return undefined;
+        }
+        const hiddenFrame = { opacity: 0, transform: 'translateY(16px)' };
+        const visibleFrame = { opacity: 1, transform: 'translateY(0)' };
+        panelAnimation = panel.animate(
+            entering ? [hiddenFrame, visibleFrame] : [visibleFrame, hiddenFrame],
+            { duration: entering ? 300 : 240, easing: entering ? 'ease-out' : 'ease-in', fill: 'both' },
+        );
+        return panelAnimation;
+    }
+    function showPanel() {
+        panelOpen = true;
+        panel.hidden = false;
+        settings.setAttribute('aria-expanded', 'true');
+        animatePanel(true);
+    }
+    function hidePanel() {
+        panelOpen = false;
+        settings.setAttribute('aria-expanded', 'false');
+        const exit = animatePanel(false);
+        if (!exit) {
+            panel.hidden = true;
+            return;
+        }
+        exit.finished.then(() => {
+            if (!panelOpen) panel.hidden = true;
+        }).catch(() => {});
+    }
+    settings.setAttribute('aria-expanded', String(panelOpen));
+    // Toggle closed without saving or changing the stored choice.
+    settings.addEventListener('click', () => { if (panelOpen) hidePanel(); else showPanel(); });
+    document.querySelector('#cookie-settings')?.addEventListener('click', showPanel);
+    document.body.append(settings);
+    if (panelOpen) animatePanel(true);
 
     const options = panel.querySelector('.dashboard-consent-options');
     const adToggle = panel.querySelector('[data-ad-consent]');
@@ -87,7 +127,7 @@
         consent = { essential: true, analytics: nextConsent.analytics, advertising: nextConsent.advertising };
         try { localStorage.setItem(storageKey, JSON.stringify(consent)); }
         catch { /* The preference still applies for this page view. */ }
-        panel.hidden = true;
+        hidePanel();
         if (revokeLoadedScript) {
             location.reload();
             return;

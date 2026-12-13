@@ -38,3 +38,29 @@
 .ad-slot::before { content: "Advertisement"; display: block; margin-bottom: 6px; color: var(--muted, #b8afbf); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
 .ad-slot ins.adsbygoogle { display: block; min-height: 80px; }
 @media (max-width: 560px) { .dashboard-consent { inset: auto 12px 12px; width: auto; } }
+
+/* Floating cookie-settings icon button (2026-12-13) */
+.dashboard-cookie-settings {
+    position: fixed;
+    z-index: 1001;
+    inset-inline-start: max(16px, env(safe-area-inset-left));
+    inset-block-end: max(16px, env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border, #37313d);
+    border-radius: 50%;
+    background: var(--panel, #19171e);
+    color: var(--muted, #b8afbf);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+    cursor: pointer;
+    transition: color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.dashboard-cookie-settings:hover { color: var(--accent, #9b59b6); border-color: var(--accent, #9b59b6); transform: translateY(-1px); text-decoration: none; }
+.dashboard-cookie-settings:focus-visible { outline: 2px solid var(--accent, #9b59b6); outline-offset: 3px; }
+.dashboard-cookie-settings svg { display: block; }
+@media (max-width: 640px) { .dashboard-cookie-settings { width: 40px; height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .dashboard-cookie-settings { transition: none; } .dashboard-cookie-settings:hover { transform: none; } }
