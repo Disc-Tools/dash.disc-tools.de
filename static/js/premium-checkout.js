@@ -5,13 +5,41 @@ function showPurchaseMessage(message, isError = false) {
     status.hidden = false;
 }
 
+const premiumButtons = [
+    { id: 'premium-subscribe', loggedIn: 'Subscribe', loggedOut: 'Log in & Subscribe' },
+    { id: 'premium-one-time', loggedIn: 'Buy one month', loggedOut: 'Log in & Buy one month' },
+    { id: 'premium-gift', loggedIn: 'Gift Premium', loggedOut: 'Log in & Gift Premium' }
+];
+let premiumLoggedIn = null;
+
+function goToPremiumLogin() {
+    showPurchaseMessage('Redirecting to Discord login\u2026');
+    window.location.assign('https://dash.disc-tools.de/api/auth/login?return=dashboard-premium');
+}
+
+async function refreshPremiumButtonLabels() {
+    try {
+        const response = await dashboardSession('/api/auth/me');
+        if (!response.ok) return;
+        const profile = await response.json();
+        premiumLoggedIn = Boolean(profile.authenticated && profile.user);
+        for (const { id, loggedIn, loggedOut } of premiumButtons) {
+            const button = document.getElementById(id);
+            if (button && !button.disabled) button.textContent = premiumLoggedIn ? loggedIn : loggedOut;
+        }
+    } catch {
+        // Keep the default labels; clicking still verifies the session first.
+    }
+}
+refreshPremiumButtonLabels();
+
 async function getPurchaseUser() {
     const response = await dashboardSession('/api/auth/me');
     if (!response.ok) throw new Error('Could not verify your Discord account. Please try again.');
     const profile = await response.json();
     if (!profile.authenticated || !profile.user) {
-        showPurchaseMessage('Sign in with Discord before starting a purchase.', true);
-        document.getElementById('dashboard-sign-in')?.focus();
+        premiumLoggedIn = false;
+        goToPremiumLogin();
         return null;
     }
     return profile.user;
@@ -43,6 +71,10 @@ async function createCheckout(button, endpoint, payload) {
 }
 
 async function startPurchase(button, endpoint, makePayload) {
+    if (premiumLoggedIn === false) {
+        goToPremiumLogin();
+        return;
+    }
     button.disabled = true;
     try {
         const user = await getPurchaseUser();
