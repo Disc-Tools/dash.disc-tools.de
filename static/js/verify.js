@@ -26,8 +26,17 @@ async function loadVerification() {
         const response = await fetch(`/api/public-verification/${verifyId}`, {
             cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(10000)
         });
+        if (response.redirected && new URL(response.url).pathname.startsWith('/blocked/vpn/')) {
+            window.location.assign(response.url);
+            return;
+        }
         if (response.status === 404) {
             verifyStatus.textContent = 'Verification is not enabled for this server, or the bot is no longer there. Ask a server administrator for help.';
+            return;
+        }
+        if (response.status === 503) {
+            verifyStatus.textContent = 'Your connection could not be checked. Disable your VPN or proxy and try again. If you are not using one, the check may be temporarily unavailable.';
+            verifyRetry.hidden = false;
             return;
         }
         if (!response.ok) throw new Error('Verification unavailable');
@@ -51,7 +60,7 @@ async function loadVerification() {
         verifyForm.hidden = false;
         updateVerifyButton();
     } catch {
-        verifyStatus.textContent = 'Server verification could not be loaded. Please try again.';
+        verifyStatus.textContent = 'Your connection could not be verified. Please disable your VPN or proxy and try again. If you are not using one, please try again later.';
         verifyRetry.hidden = false;
     }
 }

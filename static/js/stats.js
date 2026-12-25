@@ -5,7 +5,7 @@ async function loadStats() {
     const response = await fetch('/api/stats', {signal: AbortSignal.timeout(10000)});
     if (!response.ok) throw new Error('Stats unavailable');
     const data = await response.json();
-    for (const [id, key] of Object.entries({servers:'servers', users:'totalUsers', community:'communityMembers', backups:'backups'})) {
+    for (const [id, key] of Object.entries({servers:'servers', users:'totalUsers', community:'communityMembers', premium:'premiumUsers', backups:'backups'})) {
         if (typeof data[key] === 'number') document.getElementById('stats-' + id).textContent = statsNumbers.format(data[key]);
     }
     document.getElementById('stats-status').textContent = 'Latest numbers loaded.';
@@ -17,12 +17,13 @@ async function loadStatsHistory() {
     const data = await response.json();
     if (!Array.isArray(data.days)) throw new Error('Invalid history');
     const body = document.querySelector('#stats-history tbody');
-    for (const day of data.days) {
+    const days = data.days.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+    for (const day of days) {
         const date = new Date(day.date);
         if (!Number.isFinite(date.getTime())) continue;
         const row = body.insertRow();
         row.insertCell().textContent = statsDates.format(date);
-        for (const key of ['servers', 'total_users', 'community_members']) {
+        for (const key of ['servers', 'total_users', 'community_members', 'premium_users']) {
             row.insertCell().textContent = day[key] == null ? '–' : statsNumbers.format(Number(day[key]));
         }
     }

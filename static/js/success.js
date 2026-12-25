@@ -39,7 +39,7 @@ async function updateResult() {
                 method: 'POST',
                 credentials: 'include',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({code: resultParams.get('code')}),
+                body: JSON.stringify({code: resultParams.get('code'), state: resultParams.get('state')}),
                 signal: AbortSignal.timeout(15000)
             });
             const data = await response.json();

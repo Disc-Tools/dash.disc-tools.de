@@ -104,6 +104,59 @@
         }
     }
 
+
+    // Own-banner consent is already given before the script loads, but
+    // Google's CMP rides on adsbygoogle.js and may still show its GDPR
+    // message. Pushing units before that is answered burns them (AdSense
+    // no-fills pre-consent and never retries the <ins>), so wait for the
+    // TCF state to settle; if no CMP appears, own consent is enough.
+    function pushSlots() {
+        for (const slot of slots) {
+            slot.hidden = false;
+            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
+            catch { slot.hidden = true; }
+        }
+    }
+    function pushWhenConsentReady() {
+        if (!consent?.advertising) return;
+        const started = Date.now();
+        let sawMessage = false;
+        let hiddenSince = 0;
+        let done = false;
+        const pushOnce = () => { if (!done) { done = true; setTimeout(pushSlots, 350); } };
+        const tick = () => {
+            if (done) return;
+            const cmpPresent = typeof window.__tcfapi === 'function' || !!window.googlefc
+                || !!document.querySelector('iframe[name="googlefcPresent"]');
+            if (!cmpPresent) {
+                if (Date.now() - started >= 3000) { pushOnce(); return; }
+            } else if (typeof window.__tcfapi === 'function') {
+                try {
+                    window.__tcfapi('addEventListener', 2, (tcData, success) => {
+                        if (!success || !tcData) return;
+                        if (tcData.eventStatus === 'cmpuishown') sawMessage = true;
+                        if (tcData.gdprApplies === false
+                            || tcData.eventStatus === 'tcloaded'
+                            || tcData.eventStatus === 'useractioncomplete') pushOnce();
+                    });
+                    window.__tcfapi('ping', 2, data => {
+                        if (!data) return;
+                        if (data.gdprApplies === false) pushOnce();
+                        else if (data.displayStatus === 'visible') { sawMessage = true; hiddenSince = 0; }
+                        else if (sawMessage && data.cmpLoaded && data.displayStatus === 'hidden') pushOnce();
+                        else if (data.cmpLoaded && data.displayStatus === 'hidden') {
+                            if (!hiddenSince) hiddenSince = Date.now();
+                            else if (Date.now() - hiddenSince >= 5000) pushOnce();
+                        }
+                    });
+                } catch { /* keep polling */ }
+            }
+            if (Date.now() - started > 120000) return;
+            if (!done) setTimeout(tick, 1000);
+        };
+        tick();
+    }
+
     async function startAds() {
         if (!consent?.advertising || !slots.length || adsLoaded || !(await isNonPremium()) || !consent?.advertising) return;
         adsLoaded = true;
@@ -111,14 +164,8 @@
         script.async = true;
         script.crossOrigin = 'anonymous';
         script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6223306610300371';
-        script.addEventListener('load', () => {
-            if (!consent?.advertising) return;
-            for (const slot of slots) {
-                slot.hidden = false;
-                try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
-                catch { slot.hidden = true; }
-            }
-        }, { once: true });
+        script.addEventListener('load', pushWhenConsentReady, { once: true });
+        script.addEventListener('error', () => { adsLoaded = false; }, { once: true });
         document.head.append(script);
     }
 

@@ -13,6 +13,10 @@
 .premium-availability p { margin-bottom: 14px; color: var(--muted); }
 .premium-availability a { font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; }
 
+.premium-notice { margin-block: clamp(24px, 4vw, 44px) 0; padding: clamp(16px, 2.5vw, 24px); border: 1px solid var(--border); border-inline-start: 3px solid var(--accent); background: var(--panel); }
+.premium-notice p { margin: 0; color: var(--muted); }
+.premium-notice strong { color: var(--accent-light); }
+
 .premium-pricing { border-block: 1px solid var(--border); background: var(--panel); }
 .premium-columns { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.5fr); gap: clamp(20px, 6vw, 88px); align-items: start; }
 .premium-options { margin: 0; border-top: 1px solid var(--border); }
@@ -39,6 +43,53 @@
 
 .option-action { grid-column: 1 / -1; padding-top: 12px; }
 .option-action .button:disabled { cursor: wait; opacity: .7; }
+.option-action .button.button-unavailable:disabled { cursor: not-allowed; opacity: .65; }
 .premium-purchase-status { margin-block: 10px 0; color: var(--accent-light); }
 .premium-purchase-status[data-error="true"] { color: #ffaaa8; }
 .premium-purchase-status[hidden] { display: none; }
+
+.gift-dialog {
+    width: min(560px, calc(100% - 32px));
+    max-height: min(720px, calc(100dvh - 32px));
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    background: var(--panel);
+    color: var(--text);
+}
+.gift-dialog::backdrop { background: rgb(0 0 0 / 72%); backdrop-filter: blur(4px); }
+.gift-dialog-content { position: relative; display: grid; gap: 12px; padding: clamp(22px, 5vw, 36px); }
+.gift-dialog-close { position: absolute; top: 12px; right: 14px; border: 0; background: transparent; color: var(--muted); font-size: 1.75rem; cursor: pointer; }
+.gift-dialog-eyebrow { margin: 0; color: var(--accent-light); font-size: .8rem; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; }
+.gift-dialog h2 { margin: 0; font-size: clamp(1.5rem, 5vw, 2rem); }
+.gift-dialog-content > p:not(.gift-dialog-eyebrow) { margin: 0; color: var(--muted); }
+.gift-dialog-content label { margin-top: 6px; font-weight: 600; }
+.gift-recipient-field { display: flex; gap: 10px; }
+.gift-recipient-field input { min-width: 0; flex: 1; padding: 11px 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; }
+.gift-recipient-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gift-recipient-field button { flex: 0 0 auto; }
+.gift-recipient-name { font-weight: 650; }
+.gift-check-status { min-height: 1.4em; font-size: .9rem; }
+.gift-check-status[data-error="true"], .gift-ban-notice { color: #ffaaa8; }
+.gift-check-list { display: grid; gap: 0; margin: 0; padding: 0; border: 1px solid var(--border); list-style: none; }
+.gift-check-list[hidden] { display: none; }
+.gift-check-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; }
+.gift-check-row + .gift-check-row { border-top: 1px solid var(--border); }
+.gift-check-result { display: inline-flex; min-width: 88px; align-items: center; justify-content: flex-end; gap: 8px; }
+.gift-check-value { font-size: .9rem; text-align: right; }
+.gift-check-row[data-state="pass"] .gift-check-value { color: #4ade80; }
+.gift-check-row[data-state="fail"] .gift-check-value { color: #ff7373; }
+.gift-check-row[data-state="pending"] .gift-check-value { color: var(--muted); }
+.gift-check-spinner { width: 17px; height: 17px; border: 2px solid rgb(255 255 255 / 20%); border-top-color: var(--accent-light); border-radius: 50%; animation: gift-check-spin .7s linear infinite; }
+.gift-check-spinner[hidden] { display: none; }
+@keyframes gift-check-spin { to { transform: rotate(360deg); } }
+.gift-ban-notice { margin: 0; padding: 12px; border: 1px solid rgb(255 115 115 / 40%); background: rgb(255 115 115 / 8%); }
+.gift-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.gift-dialog-actions .button:disabled { cursor: not-allowed; opacity: .55; }
+
+@media (max-width: 520px) {
+    .gift-recipient-field { flex-direction: column; }
+    .gift-recipient-field button { justify-content: center; }
+    .gift-check-row { grid-template-columns: minmax(0, 1fr) auto; }
+}
